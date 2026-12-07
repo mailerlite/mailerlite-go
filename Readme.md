@@ -23,7 +23,7 @@ MailerLite Golang SDK
         - [Update a group](#update-a-group)
         - [Delete a group](#delete-a-group)
         - [Get subscribers belonging to a group](#get-subscribers-belonging-to-a-group)
-        - [Assign subscriber to a group](#assign-subscribers-to-a-group)
+        - [Assign subscriber to a group](#assign-subscriber-to-a-group)
         - [Unassign subscriber from a group](#unassign-subscriber-from-a-group)
         - [Import subscribers to a group](#import-subscribers-to-a-group)
     - [Segments](#segments)
@@ -92,7 +92,7 @@ MailerLite Golang SDK
         - [Schedule a campaign](#schedule-a-campaign)
         - [Cancel a ready campaign](#cancel-a-ready-campaign)
         - [Delete a campaign](#delete-a-campaign)
-        - [Get subscribers activity for a campaign](#get-subscribers-activity-for-an-campaign)
+        - [Get subscribers activity for a campaign](#get-subscribers-activity-for-a-campaign)
     - [Forms](#forms)
         - [Get a list of forms](#get-a-list-of-forms)
         - [Get a form](#get-a-form)
@@ -109,7 +109,7 @@ MailerLite Golang SDK
         - [Delete a webhook](#delete-a-webhook)
     - [Timezones](#timezones)
         - [Get a list of timezones](#get-a-list-of-timezones)
-    - [Campaign languages](#languages)
+    - [Campaign languages](#campaign-languages)
         - [Get a list of languages](#get-a-list-of-languages)
     - [Emails](#emails)
         - [Create a campaign with the simple editor](#create-a-campaign-with-the-simple-editor)
@@ -132,6 +132,68 @@ MailerLite Golang SDK
         - [Get the brand styles](#get-the-brand-styles)
     - [Files](#files)
         - [Get a list of files](#get-a-list-of-files)
+    - [E-commerce shops](#e-commerce-shops)
+        - [Get a list of shops](#get-a-list-of-shops)
+        - [Get a shop](#get-a-shop)
+        - [Create a shop](#create-a-shop)
+        - [Update a shop](#update-a-shop)
+        - [Delete a shop](#delete-a-shop)
+    - [E-commerce products](#e-commerce-products)
+        - [Get a list of products](#get-a-list-of-products)
+        - [Get a product](#get-a-product)
+        - [Create a product](#create-a-product)
+        - [Update a product](#update-a-product)
+        - [Delete a product](#delete-a-product)
+        - [Enable or disable a product](#enable-or-disable-a-product)
+        - [Assign categories to a product](#assign-categories-to-a-product)
+    - [E-commerce product variants](#e-commerce-product-variants)
+        - [Get a list of product variants](#get-a-list-of-product-variants)
+        - [Sync product variants](#sync-product-variants)
+        - [Update a product variant](#update-a-product-variant)
+        - [Delete a product variant](#delete-a-product-variant)
+    - [E-commerce categories](#e-commerce-categories)
+        - [Get a list of categories](#get-a-list-of-categories)
+        - [Get a category](#get-a-category)
+        - [Create a category](#create-a-category)
+        - [Update a category](#update-a-category)
+        - [Delete a category](#delete-a-category)
+        - [Get products belonging to a category](#get-products-belonging-to-a-category)
+        - [Assign a product to a category](#assign-a-product-to-a-category)
+        - [Unassign a product from a category](#unassign-a-product-from-a-category)
+    - [E-commerce customers](#e-commerce-customers)
+        - [Get a list of customers](#get-a-list-of-customers)
+        - [Get a customer](#get-a-customer)
+        - [Create a customer](#create-a-customer)
+        - [Update a customer](#update-a-customer)
+        - [Delete a customer](#delete-a-customer)
+    - [E-commerce orders](#e-commerce-orders)
+        - [Get a list of orders](#get-a-list-of-orders)
+        - [Get an order](#get-an-order)
+        - [Create an order](#create-an-order)
+        - [Update an order](#update-an-order)
+        - [Delete an order](#delete-an-order)
+    - [E-commerce carts](#e-commerce-carts)
+        - [Get a list of carts](#get-a-list-of-carts)
+        - [Get a cart](#get-a-cart)
+        - [Update a cart](#update-a-cart)
+    - [E-commerce cart items](#e-commerce-cart-items)
+        - [Get a list of cart items](#get-a-list-of-cart-items)
+        - [Get a cart item](#get-a-cart-item)
+        - [Create a cart item](#create-a-cart-item)
+        - [Update a cart item](#update-a-cart-item)
+        - [Delete a cart item](#delete-a-cart-item)
+    - [E-commerce imports](#e-commerce-imports)
+        - [Import products](#import-products)
+        - [Import categories](#import-categories)
+        - [Import customers](#import-customers)
+        - [Import orders](#import-orders)
+    - [E-commerce reports and settings](#e-commerce-reports-and-settings)
+        - [Get the revenue stats of a shop](#get-the-revenue-stats-of-a-shop)
+        - [Get the revenue stats of a campaign](#get-the-revenue-stats-of-a-campaign)
+        - [Get the orders of a campaign](#get-the-orders-of-a-campaign)
+        - [Get the revenue stats of a subscriber](#get-the-revenue-stats-of-a-subscriber)
+        - [Get the orders of a subscriber](#get-the-orders-of-a-subscriber)
+        - [Get the e-commerce settings](#get-the-e-commerce-settings)
 
 # Installation
 We recommend using this package with golang [modules](https://github.com/golang/go/wiki/Modules)
@@ -164,10 +226,10 @@ func main() {
 	ctx := context.TODO()
 
 	listOptions := &mailerlite.ListSubscriberOptions{
-		Limit:  200,
-		Page:   0, 
+		Limit: 200,
+		Page:  0,
 		Filters: &[]mailerlite.Filter{{
-			Name:  "status", 
+			Name:  "status",
 			Value: "active",
 		}},
 	}
@@ -297,7 +359,7 @@ func main() {
 	ctx := context.TODO()
 
 	subscriber := &mailerlite.UpdateSubscriber{
-		ID: "1",
+		ID:    "1",
 		Email: "example@example.com",
 		Fields: map[string]interface{}{
 			"company": "MailerLite",
@@ -429,7 +491,7 @@ func main() {
 	listOptions := &mailerlite.ListGroupOptions{
 		Page:  1,
 		Limit: 10,
-		Sort: mailerlite.SortByName,
+		Sort:  mailerlite.SortByName,
 	}
 
 	groups, _, err := client.Group.List(ctx, listOptions)
@@ -545,7 +607,7 @@ func main() {
 			Value: "active",
 		}},
 	}
-		
+
 	subscribers, _, err := client.Group.Subscribers(ctx, listSubscriberOptions)
 	if err != nil {
 		log.Fatal(err)
@@ -788,7 +850,7 @@ func main() {
 			Value: "active",
 		}},
 	}
-	
+
 	_, _, err := client.Segment.Subscribers(ctx, listSubscriberOptions)
 	if err != nil {
 		log.Fatal(err)
@@ -818,15 +880,15 @@ func main() {
 	ctx := context.TODO()
 
 	listOptions := &mailerlite.ListFieldOptions{
-		Page:   1,
-		Limit:  10,
+		Page:  1,
+		Limit: 10,
 		Filters: &[]mailerlite.Filter{{
 			Name:  "keyword",
 			Value: "name",
 		}},
-		Sort:   mailerlite.SortByName,
+		Sort: mailerlite.SortByName,
 	}
-	
+
 	_, _, err := client.Field.List(ctx, listOptions)
 	if err != nil {
 		log.Fatal(err)
@@ -942,7 +1004,7 @@ func main() {
 		Page:  1,
 		Limit: 10,
 	}
-	
+
 	_, _, err := client.Automation.List(ctx, listOptions)
 	if err != nil {
 		log.Fatal(err)
@@ -2299,7 +2361,7 @@ func main() {
 		Page:  1,
 		Limit: 10,
 	}
-	
+
 	_, _, err := client.Campaign.List(ctx, listOptions)
 	if err != nil {
 		log.Fatal(err)
@@ -2360,13 +2422,13 @@ func main() {
 			Content:  "<p>This is the HTML content</p>",
 		},
 	}
-	
+
 	campaign := &mailerlite.CreateCampaign{
 		Name:   "Campaign Name",
 		Type:   mailerlite.CampaignTypeRegular,
 		Emails: *emails,
 	}
-	
+
 	_, _, err := client.Campaign.Create(ctx, campaign)
 	if err != nil {
 		log.Fatal(err)
@@ -2401,13 +2463,13 @@ func main() {
 			Content:  "<p>This is the HTML content</p>",
 		},
 	}
-	
+
 	campaign := &mailerlite.UpdateCampaign{
 		Name:   "Campaign Name",
 		Type:   mailerlite.CampaignTypeRegular,
 		Emails: *emails,
 	}
-	
+
 	_, _, err := client.Campaign.Update(ctx, "campaign-id", campaign)
 	if err != nil {
 		log.Fatal(err)
@@ -2437,7 +2499,7 @@ func main() {
 	schedule := &mailerlite.ScheduleCampaign{
 		Delivery: mailerlite.CampaignScheduleTypeInstant,
 	}
-	
+
 	_, _, err := client.Campaign.Schedule(ctx, "campaign-id", schedule)
 	if err != nil {
 		log.Fatal(err)
@@ -2561,16 +2623,16 @@ func main() {
 	ctx := context.TODO()
 
 	listOptions := &mailerlite.ListFormOptions{
-		Type:   mailerlite.FormTypePopup,
-		Page:   1,
-		Limit:  10,
-      	Filters: &[]mailerlite.Filter{{
-      		Name:  "name",
-      		Value: "Form Name",
-      	}},
-		Sort:   mailerlite.SortByName,
+		Type:  mailerlite.FormTypePopup,
+		Page:  1,
+		Limit: 10,
+		Filters: &[]mailerlite.Filter{{
+			Name:  "name",
+			Value: "Form Name",
+		}},
+		Sort: mailerlite.SortByName,
 	}
-	
+
 	_, _, err := client.Form.List(ctx, listOptions)
 	if err != nil {
 		log.Fatal(err)
@@ -2601,6 +2663,8 @@ func main() {
 	if err != nil {
 		log.Fatal(err)
 	}
+
+	log.Print(form.Data.Name)
 }
 ```
 
@@ -2781,7 +2845,7 @@ func main() {
 		Events: []string{"subscriber.bounced"},
 		Url:    "https://example.com/webhook",
 	}
-	
+
 	_, _, err := client.Webhook.Create(ctx, options)
 	if err != nil {
 		log.Fatal(err)
@@ -2813,7 +2877,7 @@ func main() {
 		Events:    []string{"subscriber.bounced", "subscriber.unsubscribed"},
 		Name:      "Update",
 	}
-	
+
 	_, _, err := client.Webhook.Update(ctx, options)
 	if err != nil {
 		log.Fatal(err)
@@ -3588,11 +3652,1697 @@ func main() {
 }
 ```
 
-# Testing
+## E-commerce shops
 
-We provide interfaces for all services to help with testing
+### Get a list of shops
 
 ```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	listOptions := &mailerlite.ListEcommerceOptions{
+		Page:  1,
+		Limit: 25,
+	}
+
+	shops, _, err := client.Ecommerce.Shop.List(ctx, listOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, shop := range shops.Data {
+		log.Print(shop.Name)
+	}
+}
+```
+
+### Get a shop
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	shop, _, err := client.Ecommerce.Shop.Get(ctx, "shop-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(shop.Data.Name)
+}
+```
+
+### Create a shop
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	shop := &mailerlite.ShopParams{
+		Name:     "My shop",
+		Url:      "https://shop.example.com",
+		Currency: "EUR",
+	}
+
+	newShop, _, err := client.Ecommerce.Shop.Create(ctx, shop)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(newShop.Data.ID)
+}
+```
+
+### Update a shop
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	shop := &mailerlite.ShopParams{
+		Name:    "New name",
+		Enabled: mailerlite.Bool(true),
+	}
+
+	updatedShop, _, err := client.Ecommerce.Shop.Update(ctx, "shop-id", shop)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(updatedShop.Data.Name)
+}
+```
+
+### Delete a shop
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.Shop.Delete(ctx, "shop-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Shop Deleted")
+}
+```
+
+## E-commerce products
+
+### Get a list of products
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	listOptions := &mailerlite.ListProductOptions{
+		Filters: &[]mailerlite.Filter{{
+			Name:  "enabled",
+			Value: true,
+		}},
+		Sort:  "-created_at",
+		Limit: 25,
+	}
+
+	products, _, err := client.Ecommerce.Product.List(ctx, "shop-id", listOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, product := range products.Data {
+		log.Print(product.Name)
+	}
+}
+```
+
+### Get a product
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	product, _, err := client.Ecommerce.Product.Get(ctx, "shop-id", "product-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(product.Data.Name)
+}
+```
+
+### Create a product
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	price := 19.99
+
+	product := &mailerlite.ProductParams{
+		Name:       "Red T-shirt",
+		ResourceID: "red-t-shirt",
+		Price:      &price,
+		Url:        "https://shop.example.com/red-t-shirt",
+	}
+
+	newProduct, _, err := client.Ecommerce.Product.Create(ctx, "shop-id", product)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(newProduct.Data.ID)
+}
+```
+
+### Update a product
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	product := &mailerlite.ProductParams{
+		Name: "Blue T-shirt",
+	}
+
+	updatedProduct, _, err := client.Ecommerce.Product.Update(ctx, "shop-id", "product-id", product)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(updatedProduct.Data.Name)
+}
+```
+
+### Delete a product
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.Product.Delete(ctx, "shop-id", "product-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Product Deleted")
+}
+```
+
+### Enable or disable a product
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	product, _, err := client.Ecommerce.Product.ChangeStatus(ctx, "shop-id", "product-id", false)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(product.Data.Enabled)
+}
+```
+
+### Assign categories to a product
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	// Set replace to true to remove the categories that are not in the list.
+	product, _, err := client.Ecommerce.Product.AssignCategories(ctx, "shop-id", "product-id", []string{"category-id"}, true)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, category := range product.Data.Categories {
+		log.Print(category.Name)
+	}
+}
+```
+
+## E-commerce product variants
+
+### Get a list of product variants
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	variants, _, err := client.Ecommerce.ProductVariant.List(ctx, "shop-id", "product-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, variant := range variants.Data {
+		log.Print(variant.Name)
+	}
+}
+```
+
+### Sync product variants
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	variants := []mailerlite.ProductVariantParams{
+		{
+			Name:       "Large",
+			Attributes: map[string]string{"size": "L"},
+			ResourceID: "variant-l",
+		},
+	}
+
+	product, _, err := client.Ecommerce.ProductVariant.Sync(ctx, "shop-id", "product-id", variants)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(len(product.Data.Variants))
+}
+```
+
+### Update a product variant
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	variant := &mailerlite.ProductVariantParams{
+		Name:       "Extra large",
+		Attributes: map[string]string{"size": "XL"},
+	}
+
+	product, _, err := client.Ecommerce.ProductVariant.Update(ctx, "shop-id", "product-id", "variant-id", variant)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(product.Data.Name)
+}
+```
+
+### Delete a product variant
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.ProductVariant.Delete(ctx, "shop-id", "product-id", "variant-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Product Variant Deleted")
+}
+```
+
+## E-commerce categories
+
+### Get a list of categories
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	listOptions := &mailerlite.ListEcommerceOptions{
+		Limit: 25,
+	}
+
+	categories, _, err := client.Ecommerce.Category.List(ctx, "shop-id", listOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, category := range categories.Data {
+		log.Print(category.Name)
+	}
+}
+```
+
+### Get a category
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	category, _, err := client.Ecommerce.Category.Get(ctx, "shop-id", "category-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(category.Data.Name)
+}
+```
+
+### Create a category
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	category := &mailerlite.CategoryParams{
+		Name: "Hats",
+	}
+
+	newCategory, _, err := client.Ecommerce.Category.Create(ctx, "shop-id", category)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(newCategory.Data.ID)
+}
+```
+
+### Update a category
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	category := &mailerlite.CategoryParams{
+		Name: "Caps",
+	}
+
+	updatedCategory, _, err := client.Ecommerce.Category.Update(ctx, "shop-id", "category-id", category)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(updatedCategory.Data.Name)
+}
+```
+
+### Delete a category
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.Category.Delete(ctx, "shop-id", "category-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Category Deleted")
+}
+```
+
+### Get products belonging to a category
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	listOptions := &mailerlite.ListEcommerceOptions{
+		Limit: 25,
+	}
+
+	products, _, err := client.Ecommerce.Category.Products(ctx, "shop-id", "category-id", listOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, product := range products.Data {
+		log.Print(product.Name)
+	}
+}
+```
+
+### Assign a product to a category
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.Category.AssignProduct(ctx, "shop-id", "category-id", "product-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Product Assigned")
+}
+```
+
+### Unassign a product from a category
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.Category.UnassignProduct(ctx, "shop-id", "category-id", "product-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Product Unassigned")
+}
+```
+
+## E-commerce customers
+
+### Get a list of customers
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	listOptions := &mailerlite.ListEcommerceOptions{
+		Filters: &[]mailerlite.Filter{{
+			Name:  "email",
+			Value: "customer@example.com",
+		}},
+	}
+
+	customers, _, err := client.Ecommerce.Customer.List(ctx, "shop-id", listOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, customer := range customers.Data {
+		log.Print(customer.Email)
+	}
+}
+```
+
+### Get a customer
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	customer, _, err := client.Ecommerce.Customer.Get(ctx, "shop-id", "customer-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(customer.Data.Email)
+}
+```
+
+### Create a customer
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	customer := &mailerlite.CustomerParams{
+		Email:            "customer@example.com",
+		AcceptsMarketing: mailerlite.Bool(true),
+	}
+
+	newCustomer, _, err := client.Ecommerce.Customer.Create(ctx, "shop-id", customer)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(newCustomer.Data.ID)
+}
+```
+
+### Update a customer
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	customer := &mailerlite.CustomerParams{
+		Name: "Jane",
+	}
+
+	updatedCustomer, _, err := client.Ecommerce.Customer.Update(ctx, "shop-id", "customer-id", customer)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(updatedCustomer.Data.Email)
+}
+```
+
+### Delete a customer
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.Customer.Delete(ctx, "shop-id", "customer-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Customer Deleted")
+}
+```
+
+## E-commerce orders
+
+### Get a list of orders
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	listOptions := &mailerlite.ListEcommerceOptions{
+		Filters: &[]mailerlite.Filter{{
+			Name:  "attributed",
+			Value: true,
+		}},
+	}
+
+	orders, _, err := client.Ecommerce.Order.List(ctx, "shop-id", listOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, order := range orders.Data {
+		log.Print(order.ID, order.Total)
+	}
+}
+```
+
+### Get an order
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	order, _, err := client.Ecommerce.Order.Get(ctx, "shop-id", "order-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(order.Data.Status)
+}
+```
+
+### Create an order
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	order := &mailerlite.CreateOrderParams{
+		Customer: mailerlite.CustomerParams{
+			Email: "customer@example.com",
+		},
+		Cart: mailerlite.OrderCartParams{
+			Items: []mailerlite.CartItemParams{{
+				EcommerceProductID: "product-id",
+				Quantity:           1,
+			}},
+		},
+		Status: "complete",
+	}
+
+	newOrder, _, err := client.Ecommerce.Order.Create(ctx, "shop-id", order)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(newOrder.Data.ID)
+}
+```
+
+### Update an order
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	order := &mailerlite.UpdateOrderParams{
+		Status: "complete",
+	}
+
+	updatedOrder, _, err := client.Ecommerce.Order.Update(ctx, "shop-id", "order-id", order)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(updatedOrder.Data.Status)
+}
+```
+
+### Delete an order
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.Order.Delete(ctx, "shop-id", "order-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Order Deleted")
+}
+```
+
+## E-commerce carts
+
+### Get a list of carts
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	listOptions := &mailerlite.ListEcommerceOptions{
+		Limit: 25,
+	}
+
+	carts, _, err := client.Ecommerce.Cart.List(ctx, "shop-id", listOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, cart := range carts.Data {
+		log.Print(cart.ID, cart.CartTotal)
+	}
+}
+```
+
+### Get a cart
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	cart, _, err := client.Ecommerce.Cart.Get(ctx, "shop-id", "cart-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(cart.Data.CheckoutUrl)
+}
+```
+
+### Update a cart
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	cart := &mailerlite.UpdateCartParams{
+		CheckoutUrl: "https://shop.example.com/cart",
+	}
+
+	updatedCart, _, err := client.Ecommerce.Cart.Update(ctx, "shop-id", "cart-id", cart)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(updatedCart.Data.CheckoutUrl)
+}
+```
+
+## E-commerce cart items
+
+### Get a list of cart items
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	listOptions := &mailerlite.ListEcommerceOptions{
+		Limit: 25,
+	}
+
+	items, _, err := client.Ecommerce.CartItem.List(ctx, "shop-id", "cart-id", listOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, item := range items.Data {
+		log.Print(item.Product.Name, item.Quantity)
+	}
+}
+```
+
+### Get a cart item
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	item, _, err := client.Ecommerce.CartItem.Get(ctx, "shop-id", "cart-id", "item-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(item.Data.Quantity)
+}
+```
+
+### Create a cart item
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	item := &mailerlite.CartItemParams{
+		EcommerceProductID: "product-id",
+		Quantity:           1,
+	}
+
+	newItem, _, err := client.Ecommerce.CartItem.Create(ctx, "shop-id", "cart-id", item)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(newItem.Data.ID)
+}
+```
+
+### Update a cart item
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	item := &mailerlite.CartItemParams{
+		Quantity: 2,
+	}
+
+	updatedItem, _, err := client.Ecommerce.CartItem.Update(ctx, "shop-id", "cart-id", "item-id", item)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(updatedItem.Data.Quantity)
+}
+```
+
+### Delete a cart item
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	_, err := client.Ecommerce.CartItem.Delete(ctx, "shop-id", "cart-id", "item-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Cart Item Deleted")
+}
+```
+
+## E-commerce imports
+
+### Import products
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	products := []mailerlite.ProductParams{
+		{Name: "Red T-shirt", ResourceID: "red-t-shirt"},
+		{Name: "Blue T-shirt", ResourceID: "blue-t-shirt"},
+	}
+
+	_, err := client.Ecommerce.Import.Products(ctx, "shop-id", products)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Products Imported")
+}
+```
+
+### Import categories
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	categories := []mailerlite.CategoryParams{
+		{Name: "Hats", ResourceID: "hats"},
+	}
+
+	_, err := client.Ecommerce.Import.Categories(ctx, "shop-id", categories)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Categories Imported")
+}
+```
+
+### Import customers
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	customers := []mailerlite.CustomerParams{
+		{Email: "customer@example.com"},
+	}
+
+	_, err := client.Ecommerce.Import.Customers(ctx, "shop-id", customers)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Customers Imported")
+}
+```
+
+### Import orders
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	orders := []mailerlite.CreateOrderParams{{
+		Customer: mailerlite.CustomerParams{
+			Email: "customer@example.com",
+		},
+		Cart: mailerlite.OrderCartParams{
+			Items: []mailerlite.CartItemParams{{
+				EcommerceProductID: "product-id",
+				Quantity:           1,
+			}},
+		},
+	}}
+
+	_, err := client.Ecommerce.Import.Orders(ctx, "shop-id", orders)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print("Orders Imported")
+}
+```
+
+## E-commerce reports and settings
+
+### Get the revenue stats of a shop
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	statsOptions := &mailerlite.ShopStatsOptions{
+		StartDate: "2026-10-01",
+		EndDate:   "2026-10-31",
+	}
+
+	stats, _, err := client.Ecommerce.Shop.Stats(ctx, "shop-id", statsOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(stats.Data.Ecommerce.Revenue)
+}
+```
+
+### Get the revenue stats of a campaign
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	reportOptions := &mailerlite.EcommerceReportOptions{
+		ShopID: "shop-id",
+	}
+
+	stats, _, err := client.Campaign.EcommerceStats(ctx, "campaign-id", reportOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(stats.Data.Ecommerce.Revenue)
+}
+```
+
+### Get the orders of a campaign
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	reportOptions := &mailerlite.EcommerceReportOptions{
+		ShopID: "shop-id",
+		Limit:  25,
+	}
+
+	orders, _, err := client.Campaign.EcommerceOrders(ctx, "campaign-id", reportOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, order := range orders.Data {
+		log.Print(order.Subscriber.Email, order.Total)
+	}
+}
+```
+
+### Get the revenue stats of a subscriber
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	reportOptions := &mailerlite.EcommerceReportOptions{
+		ShopID: "shop-id",
+	}
+
+	stats, _, err := client.Subscriber.EcommerceStats(ctx, "subscriber-id", reportOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(stats.Data.Ecommerce.OrdersCount)
+}
+```
+
+### Get the orders of a subscriber
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	reportOptions := &mailerlite.EcommerceReportOptions{
+		ShopID: "shop-id",
+		Limit:  25,
+	}
+
+	orders, _, err := client.Subscriber.EcommerceOrders(ctx, "subscriber-id", reportOptions)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, order := range orders.Data {
+		log.Print(order.Order, order.Total)
+	}
+}
+```
+
+### Get the e-commerce settings
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	settings, _, err := client.Ecommerce.Setting.Get(ctx)
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(settings.Data.AttributionWindow)
+}
+```
+
+# Testing
+
+We provide interfaces for all services to help with testing. Save this as `subscribers_test.go` and run `go test`:
+
+```go
+package main
+
+import (
+	"context"
+	"testing"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
 type mockSubscriberService struct {
 	mailerlite.SubscriberService
 }
