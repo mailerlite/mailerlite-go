@@ -21,6 +21,8 @@ type CampaignService interface {
 	Delete(ctx context.Context, campaignID string) (*Response, error)
 	EcommerceStats(ctx context.Context, campaignID string, options *EcommerceReportOptions) (*RootEcommerceReport, *Response, error)
 	EcommerceOrders(ctx context.Context, campaignID string, options *EcommerceReportOptions) (*RootEcommerceReportOrders, *Response, error)
+	StartDeliverabilityCheck(ctx context.Context, campaignID string) (*RootDeliverabilityCheck, *Response, error)
+	GetDeliverabilityCheck(ctx context.Context, campaignID, checkID string) (*RootDeliverabilityCheck, *Response, error)
 }
 
 // campaignService implements CampaignService.
@@ -413,6 +415,118 @@ func (s *campaignService) EcommerceOrders(ctx context.Context, campaignID string
 	path := fmt.Sprintf("%s/%s/reports/ecommerce/orders", campaignEndpoint, campaignID)
 	root := new(RootEcommerceReportOrders)
 	res, err := send(ctx, s.service, http.MethodGet, path, options, root)
+	if err != nil {
+		return nil, res, err
+	}
+
+	return root, res, nil
+}
+
+type RootDeliverabilityCheck struct {
+	Data DeliverabilityCheck `json:"data"`
+}
+
+type DeliverabilityCheck struct {
+	ID          string  `json:"id"`
+	CampaignID  string  `json:"campaign_id"`
+	Status      string  `json:"status"`
+	CheckedAt   string  `json:"checked_at"`
+	CompletedAt *string `json:"completed_at"`
+	// IsOutdated is true once the email has changed since the check ran.
+	IsOutdated       bool `json:"is_outdated"`
+	HasSendingDomain bool `json:"has_sending_domain"`
+	// Score is nil until the check is complete.
+	Score     *int                        `json:"score"`
+	Checks    []DeliverabilityCheckResult `json:"checks"`
+	Placement DeliverabilityPlacement     `json:"placement"`
+}
+
+type DeliverabilityCheckResult struct {
+	Type       string                  `json:"type"`
+	Category   string                  `json:"category"`
+	Status     string                  `json:"status"`
+	Conclusion *string                 `json:"conclusion"`
+	Findings   []DeliverabilityFinding `json:"findings"`
+}
+
+// DeliverabilityFinding holds the fields of every finding type; Type says which ones are set.
+type DeliverabilityFinding struct {
+	Type         string   `json:"type"`
+	Phrase       string   `json:"phrase,omitempty"`
+	Location     string   `json:"location,omitempty"`
+	URL          string   `json:"url,omitempty"`
+	Src          string   `json:"src,omitempty"`
+	Text         string   `json:"text,omitempty"`
+	Status       *int     `json:"status,omitempty"`
+	Tag          string   `json:"tag,omitempty"`
+	Alternatives []string `json:"alternatives,omitempty"`
+	Message      string   `json:"message,omitempty"`
+	Line         int      `json:"line,omitempty"`
+	Value        string   `json:"value,omitempty"`
+	Rule         string   `json:"rule,omitempty"`
+	Description  string   `json:"description,omitempty"`
+	Score        float64  `json:"score,omitempty"`
+	Domain       *string  `json:"domain,omitempty"`
+	Error        *string  `json:"error,omitempty"`
+	Policy       *string  `json:"policy,omitempty"`
+	List         string   `json:"list,omitempty"`
+}
+
+type DeliverabilityPlacement struct {
+	Status                string                             `json:"status"`
+	CompletedAt           *string                            `json:"completed_at"`
+	Weighted              bool                               `json:"weighted"`
+	Percentages           DeliverabilityPlacementPercentages `json:"percentages"`
+	UntestedAudienceShare *float64                           `json:"untested_audience_share"`
+	Providers             []DeliverabilityPlacementProvider  `json:"providers"`
+	SpamWarnings          []DeliverabilitySpamWarning        `json:"spam_warnings"`
+}
+
+type DeliverabilityPlacementPercentages struct {
+	Inbox      float64 `json:"inbox"`
+	Spam       float64 `json:"spam"`
+	NotChecked float64 `json:"not_checked"`
+}
+
+type DeliverabilityPlacementProvider struct {
+	Provider      string                             `json:"provider"`
+	Status        string                             `json:"status"`
+	AudienceShare float64                            `json:"audience_share"`
+	Percentages   DeliverabilityPlacementPercentages `json:"percentages"`
+}
+
+type DeliverabilitySpamWarning struct {
+	Provider      string  `json:"provider"`
+	AudienceShare float64 `json:"audience_share"`
+}
+
+// StartDeliverabilityCheck checks a draft campaign's content and inbox placement. Inbox placement takes a few
+// minutes, so poll GetDeliverabilityCheck. A running check is returned instead of a new one; 10 starts per hour per account.
+func (s *campaignService) StartDeliverabilityCheck(ctx context.Context, campaignID string) (*RootDeliverabilityCheck, *Response, error) {
+	if err := checkEmailID(campaignID); err != nil {
+		return nil, nil, err
+	}
+
+	path := fmt.Sprintf("%s/%s/deliverability-checks", campaignEndpoint, campaignID)
+	root := new(RootDeliverabilityCheck)
+	res, err := send(ctx, s.service, http.MethodPost, path, nil, root)
+	if err != nil {
+		return nil, res, err
+	}
+
+	return root, res, nil
+}
+
+func (s *campaignService) GetDeliverabilityCheck(ctx context.Context, campaignID, checkID string) (*RootDeliverabilityCheck, *Response, error) {
+	for _, id := range []string{campaignID, checkID} {
+		if err := checkEmailID(id); err != nil {
+			return nil, nil, err
+		}
+	}
+
+	path := fmt.Sprintf("%s/%s/deliverability-checks/%s", campaignEndpoint, campaignID, checkID)
+	root := new(RootDeliverabilityCheck)
+	res, err := send(ctx, s.service, http.MethodGet, path, nil, root)
 	if err != nil {
 		return nil, res, err
 	}

@@ -91,6 +91,8 @@ MailerLite Golang SDK
         - [Update a campaign](#update-a-campaign)
         - [Schedule a campaign](#schedule-a-campaign)
         - [Cancel a ready campaign](#cancel-a-ready-campaign)
+        - [Start a deliverability check](#start-a-deliverability-check)
+        - [Get a deliverability check](#get-a-deliverability-check)
         - [Delete a campaign](#delete-a-campaign)
         - [Get subscribers activity for a campaign](#get-subscribers-activity-for-a-campaign)
     - [Forms](#forms)
@@ -2529,6 +2531,70 @@ func main() {
 	_, _, err := client.Campaign.Cancel(ctx, "campaign-id")
 	if err != nil {
 		log.Fatal(err)
+	}
+}
+```
+
+### Start a deliverability check
+
+Checks a draft campaign's content and inbox placement before you send it. Content checks finish in seconds, but inbox placement takes a few minutes, so poll the check until `Status` is `complete` or `failed`. Starting a check while one is running, or before the email has changed, returns the existing check. You can start 10 checks per hour per account.
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	check, _, err := client.Campaign.StartDeliverabilityCheck(ctx, "campaign-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	log.Print(check.Data.ID)
+}
+```
+
+### Get a deliverability check
+
+`Score` is nil until the check is complete. `IsOutdated` turns true once the email changes, so start a new check after editing it. Each finding sets the fields that belong to its `Type`, such as `Phrase` and `Location` for `spam_phrase`, or `URL` and `Status` for `broken_link`.
+
+```go
+package main
+
+import (
+	"context"
+	"log"
+
+	"github.com/mailerlite/mailerlite-go"
+)
+
+var APIToken = "Api Token Here"
+
+func main() {
+	client := mailerlite.NewClient(APIToken)
+
+	ctx := context.TODO()
+
+	check, _, err := client.Campaign.GetDeliverabilityCheck(ctx, "campaign-id", "check-id")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	for _, result := range check.Data.Checks {
+		for _, finding := range result.Findings {
+			log.Printf("%s: %s", result.Type, finding.Type)
+		}
 	}
 }
 ```

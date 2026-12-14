@@ -119,3 +119,82 @@ func TestCanDeleteCampaignWithoutBody(t *testing.T) {
 	_, err := client.Campaign.Delete(context.TODO(), "1")
 	require.NoError(t, err)
 }
+
+const testDeliverabilityCheckStarted = `{"data":{"id":"1","campaign_id":"42","status":"pending","checked_at":"2026-12-08 10:00:00","completed_at":null,"is_outdated":false,"has_sending_domain":true,"score":null,"checks":[],"placement":{"status":"pending","completed_at":null,"weighted":false,"percentages":{"inbox":0,"spam":0,"not_checked":0},"untested_audience_share":null,"providers":[],"spam_warnings":[]}}}`
+
+const testDeliverabilityCheck = `{"data":{"id":"1","campaign_id":"42","status":"complete","checked_at":"2026-12-08 10:00:00","completed_at":"2026-12-08 10:00:20","is_outdated":false,"has_sending_domain":true,"score":82,"checks":[{"type":"spam_phrases","category":"content","status":"complete","conclusion":"warning","findings":[{"type":"spam_phrase","phrase":"act now","location":"subject"}]},{"type":"links_images","category":"content","status":"complete","conclusion":"warning","findings":[{"type":"image_missing_alt","src":"https://example.com/images/banner.png"},{"type":"broken_link","url":"https://example.com/old-page","status":404}]},{"type":"spam_assassin","category":"content","status":"complete","conclusion":"success","findings":[]},{"type":"spf","category":"auth","status":"complete","conclusion":"success","findings":[]},{"type":"dkim","category":"auth","status":"complete","conclusion":"success","findings":[]},{"type":"dmarc","category":"auth","status":"complete","conclusion":null,"findings":[{"type":"no_dmarc_policy","domain":"example.com","policy":"none"}]},{"type":"blacklist","category":"auth","status":"complete","conclusion":"success","findings":[]}],"placement":{"status":"pending","completed_at":null,"weighted":true,"percentages":{"inbox":88.5,"spam":11.5,"not_checked":0},"untested_audience_share":12.4,"providers":[{"provider":"gmail","status":"checked","audience_share":54.2,"percentages":{"inbox":100,"spam":0,"not_checked":0}},{"provider":"microsoft","status":"checked","audience_share":21.3,"percentages":{"inbox":50,"spam":50,"not_checked":0}},{"provider":"yahoo","status":"pending","audience_share":8.1,"percentages":{"inbox":0,"spam":0,"not_checked":0}},{"provider":"gmx","status":"not_checked","audience_share":4,"percentages":{"inbox":0,"spam":0,"not_checked":100}}],"spam_warnings":[]}}}`
+
+func TestCanStartDeliverabilityCheck(t *testing.T) {
+	client := mailerlite.NewClient(testKey)
+
+	testClient := NewTestClient(func(req *http.Request) *http.Response {
+		assert.Equal(t, http.MethodPost, req.Method)
+		assert.Equal(t, "https://connect.mailerlite.com/api/campaigns/42/deliverability-checks", req.URL.String())
+		b, err := io.ReadAll(req.Body)
+		assert.NoError(t, err)
+		assert.Len(t, b, 0)
+		return &http.Response{
+			StatusCode: http.StatusAccepted,
+			Body:       io.NopCloser(bytes.NewBufferString(testDeliverabilityCheckStarted)),
+		}
+	})
+
+	client.SetHttpClient(testClient)
+
+	root, _, err := client.Campaign.StartDeliverabilityCheck(context.TODO(), "42")
+	require.NoError(t, err)
+	assert.Equal(t, "pending", root.Data.Status)
+	assert.Nil(t, root.Data.Score)
+	assert.Equal(t, "pending", root.Data.Placement.Status)
+}
+
+func TestCanGetDeliverabilityCheck(t *testing.T) {
+	client := mailerlite.NewClient(testKey)
+
+	testClient := NewTestClient(func(req *http.Request) *http.Response {
+		assert.Equal(t, http.MethodGet, req.Method)
+		assert.Equal(t, "https://connect.mailerlite.com/api/campaigns/42/deliverability-checks/1", req.URL.String())
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Body:       io.NopCloser(bytes.NewBufferString(testDeliverabilityCheck)),
+		}
+	})
+
+	client.SetHttpClient(testClient)
+
+	root, _, err := client.Campaign.GetDeliverabilityCheck(context.TODO(), "42", "1")
+	require.NoError(t, err)
+
+	check := root.Data
+	require.NotNil(t, check.Score)
+	assert.Equal(t, 82, *check.Score)
+	assert.Equal(t, "act now", check.Checks[0].Findings[0].Phrase)
+	require.NotNil(t, check.Checks[1].Findings[1].Status)
+	assert.Equal(t, 404, *check.Checks[1].Findings[1].Status)
+	assert.Nil(t, check.Checks[5].Conclusion)
+	require.NotNil(t, check.Placement.UntestedAudienceShare)
+	assert.Equal(t, 12.4, *check.Placement.UntestedAudienceShare)
+	assert.Equal(t, "not_checked", check.Placement.Providers[3].Status)
+	assert.Equal(t, 100.0, check.Placement.Providers[3].Percentages.NotChecked)
+}
+
+func TestDeliverabilityCheckRejectsNonNumericID(t *testing.T) {
+	client := mailerlite.NewClient(testKey)
+
+	testClient := NewTestClient(func(req *http.Request) *http.Response {
+		t.Errorf("unexpected request: %v %v", req.Method, req.URL)
+		return nil
+	})
+
+	client.SetHttpClient(testClient)
+
+	ctx := context.TODO()
+	_, _, err := client.Campaign.StartDeliverabilityCheck(ctx, "42/cancel")
+	assert.ErrorIs(t, err, mailerlite.ErrInvalidID)
+
+	_, _, err = client.Campaign.GetDeliverabilityCheck(ctx, "42", "../1")
+	assert.ErrorIs(t, err, mailerlite.ErrInvalidID)
+
+	_, _, err = client.Campaign.GetDeliverabilityCheck(ctx, "", "1")
+	assert.ErrorIs(t, err, mailerlite.ErrEmptyID)
+}
