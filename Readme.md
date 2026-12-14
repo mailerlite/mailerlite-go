@@ -2537,7 +2537,7 @@ func main() {
 
 ### Start a deliverability check
 
-Checks a draft campaign's content and inbox placement before you send it. Content checks finish in seconds, but inbox placement takes a few minutes, so poll the check until `Status` is `complete` or `failed`. Starting a check while one is running, or before the email has changed, returns the existing check. You can start 10 checks per hour per account.
+Checks a draft campaign's content and inbox placement before you send it. Content checks finish in seconds, but inbox placement takes a few minutes, so poll the check until `Placement.Status` is `complete` or `failed`. Starting a check while one is running, or before the email has changed, returns the existing check. You can start 10 checks per hour per account.
 
 ```go
 package main
